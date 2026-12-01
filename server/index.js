@@ -193,6 +193,12 @@ app.post('/api/claude', async (req, res) => {
       body: JSON.stringify({
         model: CLAUDE_MODEL,
         max_tokens: Math.min(Number(max_tokens) || 1024, 4096),
+        // Journal prompts are short and max_tokens is small: turn thinking off so
+        // thinking tokens can't use up the budget and leave an empty reply.
+        // Sonnet 5.5 rejects type "disabled"; "between_tools" is its off switch (valid at
+        // effort high or below) and only Sonnet 5.5 accepts it, so leave other models
+        // set through AURALOG_MODEL on their default.
+        ...(CLAUDE_MODEL === 'claude-sonnet-5-5' ? { thinking: { type: 'between_tools' } } : {}),
         output_config: { effort: 'low' },
         system: typeof system === 'string' && system ? system : 'You are a thoughtful journaling assistant. Be empathetic, insightful, and concise.',
         messages: [{ role: 'user', content: prompt }],
