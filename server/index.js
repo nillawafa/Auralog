@@ -72,6 +72,10 @@ const limiter = rateLimit({
 });
 app.use('/api/claude', limiter);
 
+// The journal is saved as one JSON array, so it outgrows 64 KB after roughly a
+// hundred entries. Give that route a larger limit; everything else stays small.
+// (body-parser skips a body that is already parsed, so the second parser is a no-op there.)
+app.use('/api/entries', express.json({ limit: '10mb' }));
 app.use(express.json({ limit: '64kb' }));
 
 // ─── Journal persistence ──────────────────────────────────────────────────────

@@ -1233,7 +1233,16 @@ export default function AuraLog() {
     document.body.style.color      = t['--text'];
   }, [settings.theme]);
 
+  // Until the server's entries have loaded, a change would be overwritten when they
+  // arrive (and is never saved), so refuse it and leave the editor open.
+  const blockUntilLoaded = () => {
+    if (loaded) return false;
+    alert('Still connecting to your AuraLog server. Your changes have not been saved yet; try again in a few seconds.');
+    return true;
+  };
+
   const saveEntry = (form) => {
+    if (blockUntilLoaded()) return;
     const now = new Date().toISOString();
     if (editingEntry?.id) {
       setEntries(prev => prev.map(e => e.id === editingEntry.id ? { ...form, id: e.id, date: e.date, updatedAt: now } : e));
@@ -1245,6 +1254,7 @@ export default function AuraLog() {
   };
 
   const deleteEntry = (id) => {
+    if (blockUntilLoaded()) return;
     if (confirm('Delete this entry?')) setEntries(prev => prev.filter(e => e.id !== id));
   };
 
@@ -1257,6 +1267,7 @@ export default function AuraLog() {
       return;
     }
     if (s.importFile) {
+      if (blockUntilLoaded()) return;
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
